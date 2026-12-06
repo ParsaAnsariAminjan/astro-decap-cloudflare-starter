@@ -1,29 +1,76 @@
+
 ---
-import MainLayout from "../layouts/MainLayout.astro";
+const pages = import.meta.glob('../content/pages/*.md', {
+  eager: true,
+});
 
-export async function getStaticPaths() {
-  const pages = Object.values(
-    import.meta.glob("../content/pages/*.md", {
-      eager: true,
-    })
-  );
+export function getStaticPaths() {
+  return Object.entries(pages).map(([path, module]) => {
+    const page = module as any;
 
-  return pages.map((page: any) => ({
-    params: {
-      slug: page.frontmatter.slug,
-    },
-    props: { page },
-  }));
+    const slug =
+      page.frontmatter.slug ||
+      path.split('/').pop()?.replace(/\.md$/, '');
+
+    return {
+      params: { slug },
+      props: {
+        frontmatter: page.frontmatter,
+        Content: page.default,
+      },
+    };
+  });
 }
 
-const { page } = Astro.props;
-const { Content } = await page.render();
+const { frontmatter, Content } = Astro.props;
 ---
 
-<MainLayout title={page.frontmatter.title}>
-  <main dir="rtl">
-    <h1>{page.frontmatter.title}</h1>
-    <p>{page.frontmatter.description}</p>
-    <Content />
-  </main>
-</MainLayout>
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{frontmatter.title}</title>
+    <meta
+      name="description"
+      content={frontmatter.description || ''}
+    />
+  </head>
+
+  <body>
+    <main>
+      <h1>{frontmatter.title}</h1>
+
+      {frontmatter.description && (
+        <p>{frontmatter.description}</p>
+      )}
+
+      {frontmatter.image && (
+        <img
+          src={frontmatter.image}
+          alt={frontmatter.title}
+          width="800"
+        />
+      )}
+
+      <article>
+        <Content />
+      </article>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    font-family: sans-serif;
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+    line-height: 2;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+</style>
