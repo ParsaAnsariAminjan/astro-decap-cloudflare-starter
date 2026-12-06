@@ -1,55 +1,52 @@
 
 ---
-const pages = import.meta.glob('../content/pages/*.md', {
-  eager: true,
-});
+import { getCollection } from 'astro:content';
 
-export function getStaticPaths() {
-  return Object.entries(pages).map(([path, module]) => {
-    const page = module as any;
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
 
-    const slug =
-      page.frontmatter.slug ||
-      path.split('/').pop()?.replace(/\.md$/, '');
+  return pages.map((page) => {
+    const slug = page.data.slug || page.id.replace(/\.md$/, '');
 
     return {
-      params: { slug },
+      params: {
+        slug: slug,
+      },
       props: {
-        frontmatter: page.frontmatter,
-        Content: page.default,
+        page,
       },
     };
   });
 }
 
-const { frontmatter, Content } = Astro.props;
+const { page } = Astro.props;
+const { Content } = await page.render();
 ---
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>{frontmatter.title}</title>
+    <title>{page.data.title}</title>
     <meta
       name="description"
-      content={frontmatter.description || ''}
+      content={page.data.description || ''}
     />
   </head>
 
   <body>
     <main>
-      <h1>{frontmatter.title}</h1>
+      <h1>{page.data.title}</h1>
 
-      {frontmatter.description && (
-        <p>{frontmatter.description}</p>
+      {page.data.description && (
+        <p>{page.data.description}</p>
       )}
 
-      {frontmatter.image && (
+      {page.data.image && (
         <img
-          src={frontmatter.image}
-          alt={frontmatter.title}
-          width="800"
+          src={page.data.image}
+          alt={page.data.title}
         />
       )}
 

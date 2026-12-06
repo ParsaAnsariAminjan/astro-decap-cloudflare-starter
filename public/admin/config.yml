@@ -1,43 +1,43 @@
 
 backend:
   name: github
-  repo: "ParsaAnsariAminjan/astro-decap-cloudflare-starter"
+  repo: ParsaAnsariAminjan/astro-decap-cloudflare-starter
   branch: main
 
-site_url: "https://app.imenkaranparsa.ir"
+site_url: https://app.imenkaranparsa.ir
 
-media_folder: "public/images/uploads"
-public_folder: "/images/uploads"
+media_folder: public/images/uploads
+public_folder: /images/uploads
 
 publish_mode: editorial_workflow
 
 collections:
-  - name: "pages"
-    label: "صفحات سایت"
-    folder: "src/content/pages"
+  - name: pages
+    label: صفحات سایت
+    folder: src/content/pages
     create: true
     slug: "{{slug}}"
-    extension: "md"
-    format: "frontmatter"
+    extension: md
+    format: frontmatter
     fields:
-      - label: "عنوان صفحه"
-        name: "title"
-        widget: "string"
+      - label: عنوان صفحه
+        name: title
+        widget: string
 
-      - label: "آدرس صفحه"
-        name: "slug"
-        widget: "string"
+      - label: آدرس صفحه
+        name: slug
+        widget: string
 
-      - label: "توضیحات"
-        name: "description"
-        widget: "text"
+      - label: توضیحات
+        name: description
+        widget: text
         required: false
 
-      - label: "تصویر شاخص"
-        name: "image"
-        widget: "image"
+      - label: تصویر شاخص
+        name: image
+        widget: image
         required: false
 
-      - label: "محتوای صفحه"
-        name: "body"
-        widget: "markdown"
+      - label: محتوای صفحه
+        name: body
+        widget: markdown
