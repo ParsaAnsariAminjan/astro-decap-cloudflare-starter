@@ -1,0 +1,29 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+
+export async function getStaticPaths() {
+  const pages = Object.values(
+    import.meta.glob("../content/pages/*.md", {
+      eager: true,
+    })
+  );
+
+  return pages.map((page: any) => ({
+    params: {
+      slug: page.frontmatter.slug,
+    },
+    props: { page },
+  }));
+}
+
+const { page } = Astro.props;
+const { Content } = await page.render();
+---
+
+<MainLayout title={page.frontmatter.title}>
+  <main dir="rtl">
+    <h1>{page.frontmatter.title}</h1>
+    <p>{page.frontmatter.description}</p>
+    <Content />
+  </main>
+</MainLayout>
